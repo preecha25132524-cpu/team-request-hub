@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Request Hub</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Role Selection -->
+  <div id="view-role" class="view active">
+    <div class="role-screen">
+      <div class="logo">
+        <span class="logo-icon">📋</span>
+        <h1>Team Request Hub</h1>
+        <p class="subtitle">เลือกบทบาทของคุณเพื่อเข้าสู่ระบบ</p>
+      </div>
+      <div class="role-cards">
+        <button class="role-card" onclick="enterAsTeamMember()">
+          <span class="role-card-icon">👤</span>
+          <h2>ทีมงาน</h2>
+          <p>ส่งคำขอ / ติดตามสถานะ</p>
+        </button>
+        <button class="role-card manager" onclick="enterAsManager()">
+          <span class="role-card-icon">👑</span>
+          <h2>K.Chayapol Kerdkaew</h2>
+          <p>ดู Dashboard / จัดการคำขอ</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team Member View -->
+  <div id="view-member" class="view">
+    <header class="app-header">
+      <div class="header-inner">
+        <h1 class="header-title">📋 Team Request Hub</h1>
+        <button class="btn-back" onclick="showView('role')">← เปลี่ยนบทบาท</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="form-container">
+        <h2 class="section-title">ส่งคำขอใหม่</h2>
+
+        <div id="success-msg" class="success-alert hidden">
+          <span>✅</span>
+          <span>ส่งคำขอเรียบร้อยแล้ว! ทีมงานจะดำเนินการโดยเร็ว</span>
+        </div>
+
+        <form id="request-form" onsubmit="handleSubmit(event)">
+          <div class="form-group">
+            <label for="req-name">ชื่อผู้ส่ง <span class="required">*</span></label>
+            <input type="text" id="req-name" placeholder="กรอกชื่อของคุณ" required />
+          </div>
+
+          <div class="form-group">
+            <label for="req-detail">รายละเอียดคำขอ <span class="required">*</span></label>
+            <textarea id="req-detail" rows="4" placeholder="อธิบายสิ่งที่ต้องการ..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="req-urgency">ความเร่งด่วน <span class="required">*</span></label>
+            <select id="req-urgency" required>
+              <option value="" disabled selected>เลือกระดับความเร่งด่วน</option>
+              <option value="สูง">🔴 สูง — ต้องการโดยเร็ว</option>
+              <option value="กลาง">🟡 กลาง — พอมีเวลา</option>
+              <option value="ต่ำ">🟢 ต่ำ — ไม่รีบ</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="req-category">หมวดหมู่ <span class="required">*</span></label>
+            <select id="req-category" required>
+              <option value="" disabled selected>เลือกหมวดหมู่</option>
+              <option value="เอกสาร">📄 เอกสาร</option>
+              <option value="IT">💻 IT</option>
+              <option value="การเงิน">💰 การเงิน</option>
+              <option value="ขอลา">🏖️ ขอลา</option>
+              <option value="Training">📚 Training</option>
+              <option value="อื่นๆ">📌 อื่นๆ</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary btn-full">ส่งคำขอ</button>
+        </form>
+
+        <div class="member-my-requests">
+          <button class="btn-secondary btn-full" onclick="showMyRequests()">
+            📄 ดูคำขอของฉัน
+          </button>
+        </div>
+      </div>
+
+      <!-- My Requests section -->
+      <div id="my-requests-section" class="hidden">
+        <div class="section-header">
+          <h2 class="section-title">คำขอของฉัน</h2>
+          <button class="btn-text" onclick="hideMyRequests()">ซ่อน</button>
+        </div>
+        <div id="my-requests-list" class="request-list"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Manager Dashboard -->
+  <div id="view-dashboard" class="view">
+    <header class="app-header">
+      <div class="header-inner">
+        <h1 class="header-title">📋 Team Request Hub</h1>
+        <div class="header-right">
+          <span class="manager-badge">👑 K.Chayapol Kerdkaew</span>
+          <button class="btn-back" onclick="showView('role')">← เปลี่ยนบทบาท</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Summary Cards -->
+      <div class="summary-grid">
+        <div class="summary-card total">
+          <div class="summary-num" id="count-total">0</div>
+          <div class="summary-label">คำขอทั้งหมด</div>
+        </div>
+        <div class="summary-card pending">
+          <div class="summary-num" id="count-pending">0</div>
+          <div class="summary-label">รอดำเนินการ</div>
+        </div>
+        <div class="summary-card inprogress">
+          <div class="summary-num" id="count-inprogress">0</div>
+          <div class="summary-label">กำลังทำ</div>
+        </div>
+        <div class="summary-card done">
+          <div class="summary-num" id="count-done">0</div>
+          <div class="summary-label">เสร็จแล้ว</div>
+        </div>
+        <div class="summary-card cancelled">
+          <div class="summary-num" id="count-cancelled">0</div>
+          <div class="summary-label">ยกเลิก</div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <span class="filter-label">กรอง:</span>
+        <div class="filter-buttons">
+          <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">ทั้งหมด</button>
+          <button class="filter-btn" data-filter="รอดำเนินการ" onclick="setFilter('รอดำเนินการ', this)">รอดำเนินการ</button>
+          <button class="filter-btn" data-filter="กำลังทำ" onclick="setFilter('กำลังทำ', this)">กำลังทำ</button>
+          <button class="filter-btn" data-filter="เสร็จแล้ว" onclick="setFilter('เสร็จแล้ว', this)">เสร็จแล้ว</button>
+          <button class="filter-btn" data-filter="ยกเลิก" onclick="setFilter('ยกเลิก', this)">ยกเลิก</button>
+        </div>
+        <div class="filter-urgency">
+          <select id="urgency-filter" onchange="renderDashboard()">
+            <option value="all">ความเร่งด่วน: ทั้งหมด</option>
+            <option value="สูง">🔴 สูง</option>
+            <option value="กลาง">🟡 กลาง</option>
+            <option value="ต่ำ">🟢 ต่ำ</option>
+          </select>
+        </div>
+        <div class="filter-urgency">
+          <select id="category-filter" onchange="renderDashboard()">
+            <option value="all">หมวดหมู่: ทั้งหมด</option>
+            <option value="เอกสาร">📄 เอกสาร</option>
+            <option value="IT">💻 IT</option>
+            <option value="การเงิน">💰 การเงิน</option>
+            <option value="ขอลา">🏖️ ขอลา</option>
+            <option value="Training">📚 Training</option>
+            <option value="อื่นๆ">📌 อื่นๆ</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Request List -->
+      <div id="dashboard-list" class="request-list"></div>
+      <div id="dashboard-empty" class="empty-state hidden">
+        <span class="empty-icon">📭</span>
+        <p>ไม่มีคำขอในหมวดนี้</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Cancel Confirmation Modal -->
+  <div id="cancel-modal" class="modal-overlay hidden">
+    <div class="modal-dialog">
+      <div class="modal-icon">⚠️</div>
+      <h3>ยืนยันการยกเลิก</h3>
+      <p>คำขอนี้จะถูกยกเลิกและไม่สามารถเปลี่ยนสถานะได้อีก</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeCancelModal()">ไม่ใช่</button>
+        <button class="btn-danger" onclick="confirmCancel()">ยืนยันยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
